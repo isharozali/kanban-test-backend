@@ -1,9 +1,12 @@
-import { IsEnum, IsOptional, IsString, IsUUID } from 'class-validator';
-import { TaskStatus } from '../task.entity';
+import { IsEnum, IsOptional, IsString, IsUUID } from "class-validator";
+import { TaskStatus } from "../task.entity";
 
+/**
+ * DTO for creating a task with required title and optional metadata.
+ */
 export class CreateTaskDto {
   @IsString()
-  title: string;
+  title: string = "";
 
   @IsOptional()
   @IsString()

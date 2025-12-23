@@ -13,22 +13,55 @@ import { UsersModule } from './users/users.module';
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
     TypeOrmModule.forRootAsync({
-      useFactory: (config: ConfigService) => ({
-        type: 'postgres',
-        host: config.get('POSTGRES_HOST', 'localhost'),
-        port: parseInt(config.get('POSTGRES_PORT', '5432'), 10),
-        username: config.get('POSTGRES_USER', 'zainhussain'),
-        password: config.get('POSTGRES_PASSWORD', ''),
-        database: config.get('POSTGRES_DB', 'kanban'),
-        entities: [User, Task],
-        synchronize: true
-      }),
+      useFactory: (config: ConfigService) => {
+        const databaseUrl = config.get<string>('DATABASE_URL');
+        if (databaseUrl) {
+          return {
+            type: 'postgres',
+            url: databaseUrl,
+            // Railway usually requires SSL; disable CA validation for managed certs.
+            ssl: { rejectUnauthorized: false },
+            entities: [User, Task],
+            synchronize: true
+          };
+        }
+
+        const portString = config.get<string>('POSTGRES_PORT', '5432');
+        const port = Number.parseInt(portString, 10);
+        if (Number.isNaN(port)) {
+          throw new Error('POSTGRES_PORT must be a valid number.');
+        }
+
+        const host = config.get<string>('POSTGRES_HOST', 'localhost');
+        const username = config.get<string>('POSTGRES_USER', 'zainhussain');
+        const password = config.get<string>('POSTGRES_PASSWORD', '');
+        const database = config.get<string>('POSTGRES_DB', 'kanban');
+
+        return {
+          type: 'postgres',
+          host,
+          port,
+          username,
+          password,
+          database,
+          entities: [User, Task],
+          synchronize: true
+        };
+      },
       inject: [ConfigService]
     }),
     MongooseModule.forRootAsync({
-      useFactory: (config: ConfigService) => ({
-        uri: config.get('MONGO_URI', 'mongodb://localhost:27017/kanban')
-      }),
+      useFactory: (config: ConfigService) => {
+        const mongoUri = config.get<string>('MONGO_URI');
+
+        if (!mongoUri) {
+          throw new Error('MONGO_URI is required to establish a MongoDB connection.');
+        }
+
+        return {
+          uri: mongoUri
+        };
+      },
       inject: [ConfigService]
     }),
     UsersModule,

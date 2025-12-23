@@ -1,6 +1,9 @@
-import { IsEnum, IsOptional, IsString, IsUUID } from 'class-validator';
-import { TaskStatus } from '../task.entity';
+import { IsEnum, IsOptional, IsString, IsUUID } from "class-validator";
+import { TaskStatus } from "../task.entity";
 
+/**
+ * DTO for updating task fields selectively.
+ */
 export class UpdateTaskDto {
   @IsOptional()
   @IsString()
